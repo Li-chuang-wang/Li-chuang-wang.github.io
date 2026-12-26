@@ -1,23 +1,17 @@
-name: Deploy KARDS to Pages
+name: Publish KARDS static site
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 jobs:
-  deploy:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Deploy site')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Fetch game source
+      - uses: actions/checkout@v4
+      - name: Fetch game source and build site
         run: |
           curl -fsSL -o src.tar.gz https://codeload.github.com/Li-chuang-wang/kards_nb/tar.gz/refs/heads/main
           tar xzf src.tar.gz
@@ -27,18 +21,11 @@ jobs:
           cp "$SRC"/data/*.json site/data/
           cp -r "$SRC/public/assets/cards/." site/cards/
           touch site/.nojekyll
-          du -sh site
-      - name: Switch Pages to GitHub Actions builds
-        run: |
-          curl -sS -X PUT \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/json" \
-            "https://api.github.com/repos/${{ github.repository }}/pages" \
-            -d '{"build_type":"workflow"}'
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          cp -r site/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; else
+            git commit -m "Deploy site from fork"
+            git push
+          fi
