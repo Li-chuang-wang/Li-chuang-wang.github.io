@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
 jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Deploy site')
@@ -27,5 +30,6 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "no changes"; else
             git commit -m "Deploy site from fork"
+            git pull --rebase origin main
             git push
           fi
