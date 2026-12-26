@@ -1,0 +1,36 @@
+name: Deploy KARDS to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Fetch game source
+        run: |
+          curl -fsSL -o src.tar.gz https://codeload.github.com/Li-chuang-wang/kards_nb/tar.gz/refs/heads/main
+          tar xzf src.tar.gz
+          SRC=$(ls -d kards_nb-*)
+          mkdir -p site/data site/cards
+          cp -r "$SRC/public/." site/
+          cp "$SRC"/data/*.json site/data/
+          cp -r "$SRC/public/assets/cards/." site/cards/
+          touch site/.nojekyll
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
