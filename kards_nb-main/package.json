@@ -1,0 +1,24 @@
+{
+  "name": "kards-web",
+  "version": "1.0.0",
+  "description": "KARDS Web - The WWII Card Game (web + LAN remake)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tools/ruletest.js && node tools/selftest.js 10",
+    "test:lan": "node tools/lantest.js",
+    "test:ui": "node tools/uitest.js",
+    "test:trigger": "node tools/trigger_test.js",
+    "test:ai": "node tools/ai_legality_test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {},
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "ws": "^8.22.0"
+  }
+}
