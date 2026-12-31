@@ -4,3 +4,5 @@
 
 - 页面：https://li-chuang-wang.github.io/
 - 源码：https://github.com/Li-chuang-wang/kards_nb
+
+- 当前版本：v53（卡组编辑提示优化）
